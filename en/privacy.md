@@ -7,7 +7,7 @@ description: What information the FlexTrip app stores, where it is stored, and w
 ---
 # Privacy Policy
 
-<p class="meta">Effective date: October 28, 2026</p>
+<p class="meta">Effective date: December 1, 2026 (app 1.1.0) · Previous version: October 28, 2026</p>
 
 Flex Trip Planner ("FlexTrip" or "the app"; Korean name 여행 계획 수립) stores your travel plans **on your device**. The developer does not offer accounts and does not run any server that receives or keeps your information. This policy explains what information the app handles and where it goes depending on the features you choose to use.
 
@@ -31,6 +31,7 @@ The following information you enter or choose is stored only in the app's storag
 - Trips: title, dates, number of travelers, start and end places, daily plans and visit order, transport modes, costs and currencies, notes
 - Places: name, coordinates, address, type, time zone, notes
 - Photos you attach to places
+- Visit notes: text notes you add to a visit, and voice recordings with their transcripts (recorded on iPhone or Apple Watch)
 - App settings (theme, default currency, error report setting, and so on)
 - Error reports not yet sent (up to 5, deleted after 7 days)
 - Diagnostic log: numbers such as screen positions and scroll heights, plus state names (the most recent 3,000 lines). It contains no trip or place content and leaves your device only when you share it yourself from **Settings › Send diagnostic log**.
@@ -45,8 +46,8 @@ The following information you enter or choose is stored only in the app's storag
 | Map display (Android) | Visible map area | Google Maps SDK |
 | Cloud backup, restore, and export | Backup files (the trip and place data in section 2) and exported files | The Google Drive, Dropbox, or iCloud account you connect |
 | iCloud sync across devices (iOS, if turned on) | The trip and place data in section 2 | The private database of your iCloud account (Apple CloudKit) |
-| Sharing trip plans with the developer's travel apps (iOS) | Trip name and dates; each visit's place name, address, coordinates, place type and planned times | A shared app-group folder on the same device and the private database of your iCloud account (Apple CloudKit). Only the developer's Trip Route (TripRoute) and Trip Photo (TripPhoto) apps read it; it is never sent to the developer's servers |
-| External directions | Names and coordinates of the start and destination, transport mode | The map or navigation app you choose (Naver Map, KakaoMap, TMAP, Google Maps, Apple Maps) |
+| Sharing trip plans with the developer's travel apps (iOS) | Trip name and dates; each visit's place name, address, coordinates, place type and planned times, and visit notes (text, transcripts and voice recording files) | A shared app-group folder on the same device and the private database of your iCloud account (Apple CloudKit). Only the developer's Trip Route (TripRoute) and Trip Photo (TripPhoto) apps read it; it is never sent to the developer's servers |
+| External directions (including CarPlay) | Names and coordinates of the start and destination, transport mode | The map or navigation app you choose (Naver Map, KakaoMap, TMAP, Google Maps, Apple Maps, and Waze on CarPlay) |
 | Sharing files | The files you choose | The app you choose in the share sheet |
 | Error reports (section 1) | The error report | The developer's private GitHub repository (GitHub, Inc.) |
 | Travel product links (see "Affiliate links" below) | The search conditions in the link you tap (for example city and dates) | The affiliate platform Travelpayouts (Travelspark Limited) and the selling site |
@@ -70,7 +71,9 @@ FlexTrip's use and transfer of information received from Google APIs adheres to 
 
 ## 5. Device permissions
 - **Photo library and camera** (optional): requested only when you attach a photo to a place.
-- **Location** (iOS, optional): asked ("While Using the App") only when you tap **Use location** on the "Now on your trip" card during a trip. It is used only to show the place you are visiting or the leg you are traveling on in the app, widgets, the Lock Screen (Live Activity), and Apple Watch. Your location never leaves your device. The app reads location in the background only while the Lock Screen display is on, and stops when you turn it off. "Start from current location" in directions is handled by the directions app itself.
+- **Location** (iOS, optional): asked ("While Using the App") only when you tap **Use location** on the "Now on your trip" card during a trip. It is used only to show the place you are visiting or the leg you are traveling on in the app, widgets, the Lock Screen (Live Activity), and Apple Watch. Your location never leaves your device. The app reads location in the background only while the Lock Screen display is on, and stops when you turn it off. "Start from current location" in directions is handled by the directions app itself. "Add visit" on the CarPlay screen uses the same location only to pick your saved places nearby.
+- **Microphone** (iOS and Apple Watch, optional): requested only when you tap **음성 기록** (Voice note) on a visit. Recordings are stored on your device and leave it only through iCloud sync you turn on and sharing with the developer's travel apps (section 3), i.e. to your own iCloud account and apps on the same device.
+- **Speech recognition** (iOS, optional): used only to transcribe voice notes. Transcription runs entirely on your device (languages without on-device recognition are not transcribed); recordings are never sent to Apple's or the developer's servers.
 
 ## 6. Retention and deletion
 - Data on your device stays until you delete it. Using **Settings › Storage › Reset data** or deleting the app removes it from your device.
