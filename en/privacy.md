@@ -47,7 +47,7 @@ The following information you enter or choose is stored only in the app's storag
 | Cloud backup, restore, and export | Backup files (the trip and place data in section 2) and exported files | The Google Drive, Dropbox, or iCloud account you connect |
 | iCloud sync across devices (iOS, if turned on) | The trip and place data in section 2 | The private database of your iCloud account (Apple CloudKit) |
 | Sharing trip plans with the developer's travel apps (iOS) | Trip name and dates; each visit's place name, address, coordinates, place type and planned times, and visit notes (text, transcripts and voice recording files) | A shared app-group folder on the same device and the private database of your iCloud account (Apple CloudKit). Only the developer's Trip Route (TripRoute) and Trip Photo (TripPhoto) apps read it; it is never sent to the developer's servers |
-| External directions (including CarPlay) | Names and coordinates of the start and destination, transport mode | The map or navigation app you choose (Naver Map, KakaoMap, TMAP, Google Maps, Apple Maps, and Waze on CarPlay) |
+| External directions (including CarPlay) | Names and coordinates of the start and destination, transport mode | The map or navigation app you choose (Naver Map, KakaoMap, TMAP, Google Maps, Apple Maps) |
 | Sharing files | The files you choose | The app you choose in the share sheet |
 | Error reports (section 1) | The error report | The developer's private GitHub repository (GitHub, Inc.) |
 | Travel product links (see "Affiliate links" below) | The search conditions in the link you tap (for example city and dates) | The affiliate platform Travelpayouts (Travelspark Limited) and the selling site |
