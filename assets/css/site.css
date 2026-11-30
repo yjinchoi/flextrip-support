@@ -97,3 +97,12 @@ th { background: var(--surface); }
 .app-cta { margin: 40px 0 0; padding: 16px; background: var(--surface); border-radius: 14px; border: 1px solid var(--line); }
 .series h2 { font-size: 1.1rem; }
 .series ol { padding-left: 20px; }
+
+/* 코드 블록·인라인 코드(지원 문서용). 긴 줄은 블록 안에서만 가로로 스크롤합니다. */
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; overflow-wrap: anywhere; }
+pre { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; line-height: 1.45; max-width: 100%; }
+pre code { background: none; border: 0; padding: 0; font-size: 0.85rem; overflow-wrap: normal; white-space: pre; }
+div.highlight { max-width: 100%; }
+.shot-wide { max-width: 100%; }
+.shot-wide img { border-radius: 10px; }
+.toc ol { padding-left: 20px; }

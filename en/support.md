@@ -7,6 +7,10 @@ description: Help for FlexTrip and how to report issues.
 ---
 # Support
 
+## Guides
+- [Connect an AI agent (MCP)]({{ '/en/ai-agent/' | relative_url }}): connect an AI agent such as Claude Code through your own gateway, install the gateway, troubleshoot
+- [Blog]({{ '/en/blog/' | relative_url }}): examples of planning different kinds of trips
+
 ## Contact
 Email: [flextrip-support@googlegroups.com](mailto:flextrip-support@googlegroups.com)
 
@@ -39,6 +43,9 @@ This notice can appear until Google's app verification is complete. The app requ
 
 ### My map app doesn't appear in the directions list.
 Only installed apps are shown. Naver Map, KakaoMap, and TMAP are available only for routes within Korea. If no map app is installed, directions open in Google Maps in your browser.
+
+### Can I use it with an AI agent such as Claude Code?
+Yes, from version 1.2.0, in **Settings › AI agent connection (MCP)**. It goes through a gateway (mcp-gateway) that you run yourself. The connection is off by default, read-only by default when turned on, and active only while the app is on screen. See [Connect an AI agent]({{ '/en/ai-agent/' | relative_url }}) for setup.
 
 ### Does disconnecting a cloud account delete my backups?
 No. Disconnecting removes only the sign-in information on your device. Backup files in your cloud account remain, and you can delete them yourself.

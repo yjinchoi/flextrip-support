@@ -23,6 +23,7 @@ description: 장소를 모으고, 날짜별 일정을 짜고, 이동 경로와 �
   <li><strong>파일 가져오기·내보내기</strong>KML·KMZ·CSV로 장소와 여행을 주고받습니다.</li>
   <li><strong>내 클라우드에 백업</strong>Google Drive·Dropbox·iCloud의 내 계정에 백업합니다.</li>
   <li><strong>여행 경로·여행 사진과 함께</strong>같은 개발자의 여행 경로·여행 사진 정리 앱이 이 계획의 방문 장소로 동선을 기록하고 사진을 묶습니다.</li>
+  <li><strong>AI 에이전트 연결(선택)</strong>Claude Code 같은 AI 에이전트가 내 게이트웨이를 거쳐 여행을 읽고 고칩니다. <a href="{{ '/ai-agent/' | relative_url }}">사용 안내</a></li>
   <li><strong>완전 무료, 광고 없음</strong>모든 기능이 무료이고 광고가 없습니다. 원하면 개발을 응원할 수 있습니다.</li>
 </ul>
 
@@ -34,4 +35,4 @@ description: 장소를 모으고, 날짜별 일정을 짜고, 이동 경로와 �
 [블로그 전체 보기]({{ '/blog/' | relative_url }})
 
 ## 도움이 필요하신가요?
-사용 방법과 문제 보고는 [지원]({{ '/support/' | relative_url }}) 페이지를 보세요.
+사용 방법과 문제 보고는 [지원]({{ '/support/' | relative_url }}) 페이지를, AI 에이전트 연결은 [AI 에이전트 연결(MCP)]({{ '/ai-agent/' | relative_url }}) 안내를 보세요.
