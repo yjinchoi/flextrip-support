@@ -64,7 +64,7 @@ This page expands on the in-app help with more detail and screenshots.
 | You need | Details |
 | --- | --- |
 | Flex Trip Planner 1.2.0 or later (iPhone) | The version with Settings › **AI 에이전트 연결(MCP)** (AI agent connection) |
-| mcp-gateway 0.2.2 or later | Docker image `ghcr.io/yjinchoi/mcp-gateway` (amd64 and arm64). Pinning a version is recommended |
+| mcp-gateway 0.3.0 or later | Docker image `ghcr.io/yjinchoi/mcp-gateway` (amd64 and arm64). Thanks to the image defaults, `PUBLIC_URL` is the only value you need. Pinning a version is recommended |
 | A device that runs Docker | A Mac or Windows PC (Docker Desktop), a Synology or QNAP NAS, or a Linux server. Something that stays on is most convenient |
 | **An HTTPS address** | App Store and TestFlight builds only accept secure `wss://` addresses. Use a domain with Caddy, Tailscale Serve, or another HTTPS proxy |
 | An MCP-capable agent | Claude Code, Claude Desktop, or any client that supports Streamable HTTP with a Bearer header |
@@ -87,18 +87,14 @@ If you already have a reverse proxy with HTTPS, start the gateway with one comma
 docker run -d --name mcp-gateway --restart unless-stopped \
   -p 127.0.0.1:8080:8080 -p 127.0.0.1:8081:8081 \
   -e PUBLIC_URL=https://gw.example.com \
-  -e ADMIN_PORT=8081 -e TRUST_PROXY=true \
-  -e COOKIE_SECURE=false \
   -v mcp-gateway-data:/data \
-  ghcr.io/yjinchoi/mcp-gateway:0.2.2
+  ghcr.io/yjinchoi/mcp-gateway:0.3.0
 docker logs mcp-gateway | grep -A3 "Initial admin"   # one-time admin password, shown once
 ```
 
-- The public port 8080 is bound to `127.0.0.1` so only a proxy on the same machine (Caddy, Tailscale Serve, DSM) can reach it. With `TRUST_PROXY=true`, anyone who can reach 8080 directly could spoof their IP and dodge the sign-in lockout. If you run without a proxy, use `-p 8080:8080` with `TRUST_PROXY=false`.
-- In 0.2.2, leaving `ADMIN_PORT` unset serves the admin UI on the public port 8080. **Always set `ADMIN_PORT=8081`.**
-- `COOKIE_SECURE=false` is needed only when you open the admin UI over `http://` (the 0.2.2 default is `true`, so sign-in fails on an http address). Drop it if you open the admin UI only over HTTPS.
-- From image 0.3.0, `ADMIN_PORT=8081` and `TRUST_PROXY=true` are the defaults, so `PUBLIC_URL` is the only value you need.
-- To use Docker Hub instead, change the image to `yjinchoi/mcp-gateway:0.2.2`.
+- The 0.3.0+ image ships with defaults, so **`PUBLIC_URL` is the only value you need** — `ADMIN_PORT=8081` (admin UI on its own port), `TRUST_PROXY=true` (trust one reverse-proxy hop), `COOKIE_SECURE=auto` (Secure cookie over HTTPS, sign-in also works over `http://` on your LAN), and empty `PUID`/`PGID` (runs as the owner of the `/data` folder).
+- The public port 8080 is bound to `127.0.0.1` so only a proxy on the same machine (Caddy, Tailscale Serve, DSM) can reach it. With `TRUST_PROXY=true` (the default), anyone who can reach 8080 directly could spoof their IP and dodge the sign-in lockout. If you expose it directly to the internet without a proxy, use `-p 8080:8080` with `-e TRUST_PROXY=false`.
+- To use Docker Hub instead, change the image to `yjinchoi/mcp-gateway:0.3.0`.
 - Admin UI: http://localhost:8081 on the same machine. If you left `ADMIN_PASSWORD` empty and sign in with the one-time password from the log, you'll be asked to change it (12+ characters) on first sign-in.
 
 ### With a domain: docker compose + Caddy (automatic HTTPS)
@@ -112,7 +108,7 @@ for f in docker-compose.yml .env.example deploy/Caddyfile; do
 done
 cp .env.example .env
 # Edit .env:
-#   MCP_GATEWAY_VERSION=0.2.2
+#   MCP_GATEWAY_VERSION=0.3.0
 #   GATEWAY_DOMAIN=gw.example.com
 #   PUBLIC_URL=https://gw.example.com
 #   ADMIN_PASSWORD=            (leave empty for a one-time password in the logs)
@@ -133,16 +129,16 @@ docker compose logs gateway | grep -A3 "Initial admin"
 ### Synology NAS (Container Manager) and QNAP NAS (Container Station)
 
 1. **Create a folder**: In File Station, create `docker/mcp-gateway`.
-2. **Get the image**: In Container Manager › Registry, download `yjinchoi/mcp-gateway`, or go to Image › Add › From URL, enter `ghcr.io/yjinchoi/mcp-gateway` and choose tag `0.2.2`. QNAP Container Station uses the same image name.
+2. **Get the image**: In Container Manager › Registry, download `yjinchoi/mcp-gateway`, or go to Image › Add › From URL, enter `ghcr.io/yjinchoi/mcp-gateway` and choose tag `0.3.0`. QNAP Container Station uses the same image name.
 3. **Create the container**
    - Ports: local `8080` → container `8080`, local `8081` → container `8081`. **Don't forward 8081 on your router.**
    - Volume: `docker/mcp-gateway` → `/data`
-   - Environment: `PUBLIC_URL` (for example `https://gw.yourdomain.com` or `https://nas.<tailnet>.ts.net`), `ADMIN_PORT=8081`, `TRUST_PROXY=true`, `COOKIE_SECURE=false` (only for opening the admin UI over `http://`; without it, 0.2.2 refuses sign-in on an http address), and `ADMIN_PASSWORD` if you want to choose the first password yourself
+   - Environment: the image defaults come pre-filled. **Enter only `PUBLIC_URL`** (for example `https://gw.yourdomain.com` or `https://nas.<tailnet>.ts.net`, no trailing `/`). Add `ADMIN_PASSWORD` if you want to choose the first password yourself
    - Turn on auto-restart.
-4. **Admin UI**: `http://<NAS address>:8081` from your home network (needs `COOKIE_SECURE=false` above). For more safety, serve the admin UI over HTTPS with Tailscale Serve (below)
+4. **Admin UI**: `http://<NAS address>:8081` from your home network (`COOKIE_SECURE=auto` lets you sign in over http). For more safety, serve the admin UI over HTTPS with Tailscale Serve (below)
 5. **Publish over HTTPS**: Use Tailscale Serve (below), or in DSM go to Control Panel › Login Portal › Advanced › **Reverse Proxy**, create HTTPS → `localhost:8080`, and add **WebSocket** under Custom Header. On QNAP, set up the same rule in the QTS reverse proxy.
 
-The gateway does not run as root. 0.2.2 runs as uid and gid `1000:1000` (`PUID`, `PGID`) by default, and if that user can't write the `/data` folder it changes the folder's owner to `1000:1000` (`chown -R`). To keep your NAS shared folder's permissions, set `PUID` and `PGID` to the folder owner's uid and gid (from 0.3.0, leaving them empty runs as the folder owner).
+The gateway does not run as root. With `PUID` and `PGID` left empty (the default), it runs as the owner of the `/data` folder, so your NAS shared folder keeps its permissions. If the folder is owned by root, it runs as `1000:1000` and hands the folder to that user.
 
 ### Linux server
 
@@ -166,13 +162,13 @@ tailscale serve --bg --https=8443 http://127.0.0.1:8081
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `PUBLIC_URL` | (empty) | **The public https address**, used for tunnel, MCP and file relay URLs. If empty, the gateway guesses from the request (0.2.3 and later also show a warning in the admin UI) |
+| `PUBLIC_URL` | (empty) | **The public https address — usually the only value you set.** Used for tunnel, MCP and file relay URLs. If empty, the gateway guesses from the request and shows a warning in the admin UI |
 | `PORT` | 8080 | Public port (MCP, tunnel, files) |
-| `ADMIN_PORT` | 0 (0.2.x) / 8081 (0.3.0+) | Port for the admin UI and API only. 0 serves the admin UI on the public port, so set `8081` explicitly on 0.2.x |
-| `TRUST_PROXY` | false (0.2.x) / true (0.3.0+) | Records the real client IP behind a reverse proxy or Tailscale. Set to `false` if the gateway is exposed directly without a proxy |
-| `COOKIE_SECURE` | true (0.2.x) / auto (0.3.0+) | Makes the admin UI cookie HTTPS-only. On 0.2.x, set `false` to open the admin UI over `http://` on an address other than localhost |
+| `ADMIN_PORT` | 8081 | Port for the admin UI and API only. Never expose it to the internet |
+| `TRUST_PROXY` | true | Trusts one reverse-proxy hop (or Tailscale) and records the real client IP. Set to `false` if the gateway is exposed directly without a proxy |
+| `COOKIE_SECURE` | auto | Admin UI cookie: Secure when opened over HTTPS, plain on an `http://` LAN address. `true` means HTTPS only |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | admin / generated | The first admin account, created when the database is empty |
-| `PUID` / `PGID` | 1000 / 1000 (0.2.x) | uid and gid to run as. If this user can't write `/data`, the folder's owner is changed (0.3.0+: empty means the owner of `/data`) |
+| `PUID` / `PGID` | (empty) | uid and gid to run as. Empty means the owner of `/data` (`1000:1000` if that is root) |
 | `REQUEST_TIMEOUT_MS` | 60000 | How long to wait for the app to answer (can be changed per server in the admin UI) |
 | `WAIT_FOR_DEVICE_MS` | 10000 | How long to wait for the app to reconnect after a short drop |
 | `SESSION_IDLE_TIMEOUT_MS` | 3600000 | Idle timeout for agent sessions (1 hour) |
@@ -182,6 +178,8 @@ tailscale serve --bg --https=8443 http://127.0.0.1:8081
 | `FILES_MAX_BYTES` | 52428800 | Maximum size per file (50 MiB). Raise it to transfer large backups (the app allows backups up to 200 MB) |
 | `FILES_SERVER_QUOTA_BYTES` / `FILES_GLOBAL_QUOTA_BYTES` | 200 MiB / 1 GiB | Total file storage per server and overall |
 | `MCP_ALLOWED_ORIGINS` | (empty) | Browser origins allowed to call `/mcp`. Usually leave empty |
+
+<p class="tip">Defaults are for the 0.3.0+ image. <strong>On 0.2.x</strong> the defaults differ, so set them yourself: <code>ADMIN_PORT=8081</code> (if unset, the admin UI is also served on the public port 8080), <code>TRUST_PROXY=true</code> behind a proxy, and <code>COOKIE_SECURE=false</code> if you open the admin UI over <code>http://</code>. Upgrading to 0.3.0 or later is recommended (recreate it with the same <code>/data</code> and your tokens and keys stay).</p>
 
 ### Persistence, upgrades and backups
 
@@ -254,7 +252,7 @@ In Flex Trip Planner, open **설정** (Settings) › AI 에이전트 › **AI �
 
 1. In **게이트웨이 주소** (Gateway address), enter `wss://gw.example.com/tunnel` (your `PUBLIC_URL` with `https://` changed to `wss://`, plus `/tunnel`) and tap **주소 저장** (Save address). You can also copy the "app tunnel URL" from the server detail page in the admin UI.
 2. Paste `mgw_app_…` into **앱 토큰** (App token) and tap **토큰 저장** (Save token). The token is stored only in the device keychain and is masked afterwards so only the prefix and the last 4 characters show (`mgw_app_…••••XXXX`); you can match the last characters against the token you issued in the admin UI. It is never included in backups, sync or exports.
-3. Turn on **AI 에이전트 연결 켜기** (Turn on AI agent connection). When the status changes from "연결 중…" (Connecting…) to "연결됨 · FlexTrip · Agent 0개" (Connected · FlexTrip · 0 agents), you're done. When an agent connects, its name appears after "연결된 Agent:" (Connected agents).
+3. Turn on **AI 에이전트 연결 켜기** (Turn on AI agent connection). As the line under the switch says, when turned on, the trip, place, cost and other data the agent requests is sent to the gateway you entered and the AI agent you connected. The developer does not receive this data. When the status changes from "연결 중…" (Connecting…) to "연결됨 · FlexTrip · Agent 0개" (Connected · FlexTrip · 0 agents), you're done. When an agent connects, its name appears after "연결된 Agent:" (Connected agents).
 4. For long tasks, turn on **연결 중 화면 꺼짐 방지** (Keep the screen on while connected). If the screen turns off, the app goes to the background and the connection drops. This uses more battery.
 
 <div class="shots">
@@ -400,8 +398,8 @@ curl -fS -T ./my-map.kmz '<upload URL>'
 | App: "게이트웨이 프로토콜이 맞지 않아요" (Gateway protocol mismatch) | The app or the gateway is out of date. Update both |
 | File URL won't open or is refused | `PUBLIC_URL` doesn't match the real https address (for example it's `http://localhost`), or your proxy doesn't forward `/files/*`. Fix `PUBLIC_URL` and recreate the container. If "Require the API key for file relay URLs" is on, add `-H "Authorization: Bearer mgw_key_…"` to `curl` |
 | File: "turn on the file relay" | The gateway's file relay is off (`FILES_ENABLED=false`) or the version doesn't support it |
-| Can't sign in to the admin UI | If you opened it over `http://` on an address other than localhost, 0.2.x needs `COOKIE_SECURE=false`. If you forgot the password, see "Forgot the admin password?" above |
-| Admin UI says "PUBLIC_URL 이 설정되지 않았습니다" (PUBLIC_URL is not set; 0.2.3 and later) | Add `PUBLIC_URL=https://…` to the environment and recreate the container |
+| Can't sign in to the admin UI | 0.3.0+ also signs in over `http://` on your LAN. If you opened 0.2.x over `http://` on an address other than localhost, it needs `COOKIE_SECURE=false`. If you forgot the password, see "Forgot the admin password?" above |
+| Admin UI says "PUBLIC_URL 이 설정되지 않았습니다" (PUBLIC_URL is not set) | Add `PUBLIC_URL=https://…` to the environment and recreate the container |
 
 {% include shot.html src="mcp-status-token" alt="Status line showing a token error, with a hint below" caption="Status after the token was revoked" %}
 

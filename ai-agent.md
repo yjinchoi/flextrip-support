@@ -77,7 +77,7 @@ AI 에이전트 ──HTTPS /mcp/flextrip──▶ mcp-gateway ◀──WSS /tun
 | 필요한 것 | 설명 |
 | --- | --- |
 | 여행 계획 수립 1.2.0 이상(iPhone) | 설정 › **AI 에이전트 연결(MCP)** 이 있는 버전 |
-| mcp-gateway 0.2.2 이상 | Docker 이미지 `ghcr.io/yjinchoi/mcp-gateway`(amd64·arm64). 버전을 고정해 쓰기를 권장 |
+| mcp-gateway 0.3.0 이상 | Docker 이미지 `ghcr.io/yjinchoi/mcp-gateway`(amd64·arm64). 이미지 기본값 덕분에 `PUBLIC_URL`만 넣으면 됩니다. 버전을 고정해 쓰기를 권장 |
 | Docker가 도는 기기 | Mac·Windows(Docker Desktop), Synology·QNAP NAS, Linux 서버 중 하나. 항상 켜져 있으면 편합니다 |
 | **HTTPS 주소** | 출시 빌드(App Store·TestFlight)는 `wss://`(보안 연결) 주소만 받습니다. 도메인 + Caddy, 또는 Tailscale Serve 등 |
 | MCP를 지원하는 에이전트 | Claude Code, Claude Desktop, 그 밖의 Streamable HTTP + Bearer 헤더를 지원하는 클라이언트 |
@@ -100,18 +100,14 @@ AI 에이전트 ──HTTPS /mcp/flextrip──▶ mcp-gateway ◀──WSS /tun
 docker run -d --name mcp-gateway --restart unless-stopped \
   -p 127.0.0.1:8080:8080 -p 127.0.0.1:8081:8081 \
   -e PUBLIC_URL=https://gw.example.com \
-  -e ADMIN_PORT=8081 -e TRUST_PROXY=true \
-  -e COOKIE_SECURE=false \
   -v mcp-gateway-data:/data \
-  ghcr.io/yjinchoi/mcp-gateway:0.2.2
+  ghcr.io/yjinchoi/mcp-gateway:0.3.0
 docker logs mcp-gateway | grep -A3 "Initial admin"   # 처음 한 번만 보이는 관리자 비밀번호
 ```
 
-- 공개 포트 8080은 `127.0.0.1`에만 열어 같은 기기의 프록시(Caddy·Tailscale Serve·DSM)만 닿게 합니다. `TRUST_PROXY=true`인데 8080에 직접 닿을 수 있으면 IP를 속여 로그인 실패 잠금을 피할 수 있습니다. 프록시 없이 바로 열 때는 `-p 8080:8080`에 `TRUST_PROXY=false`.
-- 0.2.2는 `ADMIN_PORT`를 비우면 관리 UI가 공개 포트 8080에 함께 열립니다. **`ADMIN_PORT=8081`을 꼭 넣으세요.**
-- `COOKIE_SECURE=false`는 관리 UI를 `http://`로 열 때만 필요합니다(0.2.2 기본값은 `true`라 http 주소에서는 로그인이 되지 않음). 관리 UI를 HTTPS로만 연다면 빼세요.
-- 0.3.0 이상 이미지는 `ADMIN_PORT=8081`·`TRUST_PROXY=true`가 기본값이라 `PUBLIC_URL`만 넣어도 됩니다.
-- Docker Hub를 쓰려면 이미지 이름을 `yjinchoi/mcp-gateway:0.2.2`로 바꿉니다.
+- 0.3.0 이상 이미지에는 기본값이 들어 있어 **`PUBLIC_URL`만 넣으면 됩니다** — `ADMIN_PORT=8081`(관리 UI 별도 포트), `TRUST_PROXY=true`(리버스 프록시 한 단계 신뢰), `COOKIE_SECURE=auto`(HTTPS면 Secure 쿠키, `http://` 내부망에서도 로그인), `PUID`·`PGID` 비움(`/data` 폴더 주인으로 실행).
+- 공개 포트 8080은 `127.0.0.1`에만 열어 같은 기기의 프록시(Caddy·Tailscale Serve·DSM)만 닿게 합니다. `TRUST_PROXY=true`(기본)인데 8080에 직접 닿을 수 있으면 IP를 속여 로그인 실패 잠금을 피할 수 있습니다. 프록시 없이 인터넷에 바로 열 때는 `-p 8080:8080`에 `-e TRUST_PROXY=false`.
+- Docker Hub를 쓰려면 이미지 이름을 `yjinchoi/mcp-gateway:0.3.0`으로 바꿉니다.
 - 관리 UI: 같은 기기에서 http://localhost:8081. `ADMIN_PASSWORD`를 비워 로그의 1회용 비밀번호로 들어가면 첫 로그인 때 비밀번호를 12자 이상으로 바꿉니다.
 
 ### 도메인이 있을 때 — docker compose + Caddy(HTTPS 자동)
@@ -125,7 +121,7 @@ for f in docker-compose.yml .env.example deploy/Caddyfile; do
 done
 cp .env.example .env
 # .env 에서 고칠 것:
-#   MCP_GATEWAY_VERSION=0.2.2
+#   MCP_GATEWAY_VERSION=0.3.0
 #   GATEWAY_DOMAIN=gw.example.com
 #   PUBLIC_URL=https://gw.example.com
 #   ADMIN_PASSWORD=            (비우면 로그에 1회용 비밀번호)
@@ -146,16 +142,16 @@ docker compose logs gateway | grep -A3 "Initial admin"
 ### Synology NAS(Container Manager)·QNAP NAS(Container Station)
 
 1. **폴더 만들기**: File Station에서 `docker/mcp-gateway` 폴더를 만듭니다.
-2. **이미지 받기**: Container Manager › 레지스트리에서 `yjinchoi/mcp-gateway`를 받거나, 이미지 › 추가 › URL에 `ghcr.io/yjinchoi/mcp-gateway`를 넣고 태그 `0.2.2`를 고릅니다. QNAP Container Station도 같은 이미지 이름으로 받습니다.
+2. **이미지 받기**: Container Manager › 레지스트리에서 `yjinchoi/mcp-gateway`를 받거나, 이미지 › 추가 › URL에 `ghcr.io/yjinchoi/mcp-gateway`를 넣고 태그 `0.3.0`을 고릅니다. QNAP Container Station도 같은 이미지 이름으로 받습니다.
 3. **컨테이너 만들기**
    - 포트: 로컬 `8080` → 컨테이너 `8080`, 로컬 `8081` → 컨테이너 `8081`. **8081은 공유기 포트 포워딩에 넣지 마세요.**
    - 볼륨: `docker/mcp-gateway` → `/data`
-   - 환경 변수: `PUBLIC_URL`(예: `https://gw.내도메인` 또는 `https://nas.<tailnet>.ts.net`), `ADMIN_PORT=8081`, `TRUST_PROXY=true`, `COOKIE_SECURE=false`(관리 UI를 `http://`로 열 때만 — 0.2.2는 없으면 http 주소에서 로그인이 되지 않음), 처음 비밀번호를 정하려면 `ADMIN_PASSWORD`
+   - 환경 변수: 이미지 기본값이 미리 채워져 있습니다. **`PUBLIC_URL`만 입력**합니다(예: `https://gw.내도메인` 또는 `https://nas.<tailnet>.ts.net`, 끝에 `/` 없이). 처음 비밀번호를 정하려면 `ADMIN_PASSWORD`를 더합니다
    - 자동 재시작을 켭니다.
-4. **관리 UI**: 같은 네트워크에서 `http://NAS주소:8081`(위 `COOKIE_SECURE=false` 필요). 더 안전하게는 Tailscale Serve로 관리 UI도 HTTPS로 엽니다(아래)
+4. **관리 UI**: 같은 네트워크에서 `http://NAS주소:8081`(`COOKIE_SECURE=auto`라 http 주소에서도 로그인됩니다). 더 안전하게는 Tailscale Serve로 관리 UI도 HTTPS로 엽니다(아래)
 5. **HTTPS로 공개**: Tailscale Serve(아래), 또는 DSM 제어판 › 로그인 포털 › 고급 › **역방향 프록시**에서 HTTPS → `localhost:8080`을 만들고 사용자 지정 헤더에 **WebSocket**을 추가합니다. QNAP은 QTS의 역방향 프록시에서 같은 식으로 설정합니다.
 
-게이트웨이는 root로 돌지 않습니다. 0.2.2는 기본으로 uid·gid `1000:1000`(`PUID`·`PGID`)으로 돌고, 그 사용자가 `/data` 폴더에 쓸 수 없으면 폴더 주인을 `1000:1000`으로 바꿉니다(`chown -R`). NAS 공유 폴더 권한을 그대로 두려면 `PUID`·`PGID`를 그 폴더 주인의 uid·gid로 넣으세요(0.3.0 이상은 비워 두면 폴더 주인으로 실행).
+게이트웨이는 root로 돌지 않습니다. `PUID`·`PGID`를 비워 두면(기본) `/data` 폴더 주인으로 실행해 NAS 공유 폴더 권한을 그대로 씁니다. 폴더 주인이 root이면 `1000:1000`으로 실행하고 폴더 주인을 그쪽으로 맞춥니다.
 
 ### Linux 서버
 
@@ -179,13 +175,13 @@ tailscale serve --bg --https=8443 http://127.0.0.1:8081
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
-| `PUBLIC_URL` | (비움) | **밖에서 보이는 https 주소**. 앱 터널·MCP·파일 중계 주소의 기준. 비우면 요청 주소로 추측합니다(0.2.3 이상은 관리 UI에 경고도 뜸) |
+| `PUBLIC_URL` | (비움) | **밖에서 보이는 https 주소 — 보통 이것만 넣습니다.** 앱 터널·MCP·파일 중계 주소의 기준. 비우면 요청 주소로 추측하고 관리 UI에 경고가 뜹니다 |
 | `PORT` | 8080 | 공개 포트(MCP·터널·파일) |
-| `ADMIN_PORT` | 0(0.2.x) / 8081(0.3.0+) | 관리 UI·API 전용 포트. 0이면 관리 UI가 공개 포트에 함께 열리므로 0.2.x는 `8081`을 직접 지정 |
-| `TRUST_PROXY` | false(0.2.x) / true(0.3.0+) | 리버스 프록시·Tailscale 뒤에서 실제 IP를 기록. 프록시 없이 인터넷에 직접 열면 `false` |
-| `COOKIE_SECURE` | true(0.2.x) / auto(0.3.0+) | 관리 UI 쿠키를 HTTPS 전용으로. 0.2.x에서 관리 UI를 `http://`(localhost가 아닌 주소)로 열려면 `false` |
+| `ADMIN_PORT` | 8081 | 관리 UI·API 전용 포트. 인터넷에 열지 않습니다 |
+| `TRUST_PROXY` | true | 리버스 프록시·Tailscale 한 단계를 믿고 실제 IP를 기록. 프록시 없이 인터넷에 직접 열면 `false` |
+| `COOKIE_SECURE` | auto | 관리 UI 쿠키. HTTPS로 열면 Secure 쿠키, `http://` 내부망이면 일반 쿠키. `true`는 HTTPS 전용 |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | admin / 자동 | 빈 데이터베이스에서 처음 만드는 관리자 |
-| `PUID` / `PGID` | 1000 / 1000(0.2.x) | 실행할 uid·gid. 이 사용자가 `/data`에 쓸 수 없으면 폴더 주인을 바꿈(0.3.0+는 비우면 `/data` 주인) |
+| `PUID` / `PGID` | (비움) | 실행할 uid·gid. 비우면 `/data` 폴더 주인(root이면 `1000:1000`) |
 | `REQUEST_TIMEOUT_MS` | 60000 | 앱 응답 시간 한도(서버마다 관리 UI에서 바꿀 수 있음) |
 | `WAIT_FOR_DEVICE_MS` | 10000 | 앱이 잠시 끊겼을 때 재접속을 기다리는 시간 |
 | `SESSION_IDLE_TIMEOUT_MS` | 3600000 | 에이전트 세션 유휴 만료(1시간) |
@@ -195,6 +191,8 @@ tailscale serve --bg --https=8443 http://127.0.0.1:8081
 | `FILES_MAX_BYTES` | 52428800 | 파일 하나 최대 크기(50 MiB). 큰 백업을 주고받으려면 늘립니다(앱 백업 상한 200 MB) |
 | `FILES_SERVER_QUOTA_BYTES` / `FILES_GLOBAL_QUOTA_BYTES` | 200 MiB / 1 GiB | 서버별·전체 파일 총량 |
 | `MCP_ALLOWED_ORIGINS` | (비움) | `/mcp`를 부를 수 있는 브라우저 Origin. 보통 비워 둡니다 |
+
+<p class="tip">기본값은 0.3.0 이상 이미지 기준입니다. <strong>0.2.x</strong>는 기본값이 달라 <code>ADMIN_PORT=8081</code>(비우면 관리 UI가 공개 포트 8080에 함께 열림), 프록시 뒤면 <code>TRUST_PROXY=true</code>, 관리 UI를 <code>http://</code>로 열면 <code>COOKIE_SECURE=false</code>를 직접 넣어야 합니다. 0.3.0 이상으로 올리기를 권합니다(같은 <code>/data</code>로 다시 만들면 토큰·키가 그대로 남습니다).</p>
 
 ### 데이터 보존·업그레이드·백업
 
@@ -267,7 +265,7 @@ MCP 서버 › **+ 서버 추가**에서 이름(예: `FlexTrip`)과 **경로(slu
 
 1. **게이트웨이 주소**에 `wss://gw.example.com/tunnel`(PUBLIC_URL의 `https://`를 `wss://`로, 끝에 `/tunnel`)을 넣고 **주소 저장**을 누릅니다. 관리 UI 서버 상세의 "앱 터널 URL"을 그대로 써도 됩니다.
 2. **앱 토큰**에 `mgw_app_…`을 붙여 넣고 **토큰 저장**. 토큰은 기기 키체인에만 저장되고, 저장 뒤에는 앞부분과 끝 4자리만 보이게(`mgw_app_…••••XXXX`) 가려집니다. 관리 UI에서 발급한 토큰과 끝자리로 맞춰 볼 수 있습니다. 백업·동기화·내보내기에 들어가지 않습니다.
-3. **AI 에이전트 연결 켜기**를 켭니다. 상태가 "연결 중…" → "연결됨 · FlexTrip · Agent 0개"가 되면 끝입니다. 에이전트가 붙으면 "연결된 Agent:" 뒤에 이름이 보입니다.
+3. **AI 에이전트 연결 켜기**를 켭니다. 스위치 아래 안내처럼, 켜면 에이전트가 요청한 여행·장소·비용 등의 데이터가 내가 입력한 게이트웨이와 내가 연결한 AI 에이전트로 전송됩니다. 개발자는 이 데이터를 받지 않습니다. 상태가 "연결 중…" → "연결됨 · FlexTrip · Agent 0개"가 되면 끝입니다. 에이전트가 붙으면 "연결된 Agent:" 뒤에 이름이 보입니다.
 4. 오래 걸리는 작업을 맡길 때는 **연결 중 화면 꺼짐 방지**를 켭니다. 화면이 꺼지면 앱이 뒤로 가서 연결이 끊깁니다(배터리를 더 씁니다).
 
 <div class="shots">
@@ -413,8 +411,8 @@ curl -fS -T ./my-map.kmz '<받은 업로드 주소>'
 | 앱 "게이트웨이 프로토콜이 맞지 않아요" | 앱이나 게이트웨이가 오래됐습니다. 둘 다 최신으로 올립니다 |
 | 파일 주소가 열리지 않음·연결 거부 | `PUBLIC_URL`이 실제 https 주소와 다르거나(`http://localhost` 등) 프록시가 `/files/*`를 넘기지 않습니다. `PUBLIC_URL`을 고치고 컨테이너를 다시 만듭니다. "파일 중계 URL에도 Agent API 키 요구"가 켜져 있으면 `curl`에 `-H "Authorization: Bearer mgw_key_…"`를 붙입니다 |
 | 파일 "파일 중계를 켜세요" | 게이트웨이의 파일 중계가 꺼져 있거나(`FILES_ENABLED=false`) 지원하지 않는 버전입니다 |
-| 관리 UI 로그인이 되지 않음 | `http://`(localhost가 아닌 주소)로 열었다면 0.2.x는 `COOKIE_SECURE=false`가 필요합니다. 비밀번호를 잊었다면 위 "관리자 비밀번호를 잊었을 때" |
-| 관리 UI에 "PUBLIC_URL 이 설정되지 않았습니다"(0.2.3 이상) | 환경 변수에 `PUBLIC_URL=https://…`을 넣고 컨테이너를 다시 만듭니다 |
+| 관리 UI 로그인이 되지 않음 | 0.3.0 이상은 `http://` 내부망에서도 로그인됩니다. 0.2.x를 `http://`(localhost가 아닌 주소)로 열었다면 `COOKIE_SECURE=false`가 필요합니다. 비밀번호를 잊었다면 위 "관리자 비밀번호를 잊었을 때" |
+| 관리 UI에 "PUBLIC_URL 이 설정되지 않았습니다" | 환경 변수에 `PUBLIC_URL=https://…`을 넣고 컨테이너를 다시 만듭니다 |
 
 {% include shot.html src="mcp-status-token" alt="상태 줄: 토큰 오류 — 새 앱 토큰이 필요해요, 아래 안내 문구" caption="토큰이 폐기됐을 때의 상태" %}
 
