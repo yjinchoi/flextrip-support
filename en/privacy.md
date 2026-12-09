@@ -7,8 +7,7 @@ description: What information the FlexTrip app stores, where it is stored, and w
 ---
 # Privacy Policy
 
-<!-- Draft: set the effective date (December XX, 2026) before submitting 1.2.0 for review. -->
-<p class="meta">Effective date: December XX, 2026 (app 1.2.0) · Previous version: December 1, 2026</p>
+<p class="meta">Effective date: December 9, 2026 (app 1.2.0) · Previous version: December 1, 2026</p>
 
 Flex Trip Planner ("FlexTrip" or "the app"; Korean name 여행 계획 수립) stores your travel plans **on your device**. The developer does not offer accounts and does not run any server that receives or keeps your information. This policy explains what information the app handles and where it goes depending on the features you choose to use.
 
