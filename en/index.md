@@ -23,6 +23,7 @@ Flex Trip Planner is a travel planning app for iOS and Android. Collect the plac
   <li><strong>Import and export</strong>Exchange places and trips as KML, KMZ, or CSV files.</li>
   <li><strong>Back up to your cloud</strong>Back up to your own Google Drive, Dropbox, or iCloud account.</li>
   <li><strong>Works with Trip Route and Trip Photo</strong>The developer's Trip Route and Trip Photo apps record routes and group photos by the places planned here.</li>
+  <li><strong>Connect an AI agent (optional)</strong>Let an AI agent such as Claude Code read and edit your trips through your own gateway. <a href="{{ '/en/ai-agent/' | relative_url }}">How it works</a></li>
   <li><strong>Free, no ads</strong>Every feature is free and there are no ads. You can optionally support development.</li>
 </ul>
 
@@ -34,4 +35,4 @@ Flex Trip Planner has no sign-up. Your trip data is stored on your device, and b
 [See all posts]({{ '/en/blog/' | relative_url }})
 
 ## Need help?
-For how-tos and issue reports, visit [Support]({{ '/en/support/' | relative_url }}).
+For how-tos and issue reports, visit [Support]({{ '/en/support/' | relative_url }}). To connect an AI agent, see [Connect an AI agent (MCP)]({{ '/en/ai-agent/' | relative_url }}).

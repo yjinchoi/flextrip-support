@@ -1,5 +1,6 @@
-{%- comment -%} 앱 화면 캡처 한 장: {% include shot.html src="01-trip-form" alt="…" caption="…" %} {%- endcomment -%}
-<figure class="shot">
-  <img src="{{ '/assets/img/blog/' | append: include.src | append: '.png' | relative_url }}" alt="{{ include.alt }}" loading="lazy" width="390" height="848">
+{%- comment -%} 앱 화면 캡처 한 장: {% include shot.html src="01-trip-form" alt="…" caption="…" %}
+  wide=true 이면 데스크톱 화면(게이트웨이 관리 UI 등, 가로 1000px)으로 넓게 보여 줍니다. {%- endcomment -%}
+<figure class="shot{% if include.wide %} shot-wide{% endif %}">
+  <img src="{{ '/assets/img/blog/' | append: include.src | append: '.png' | relative_url }}" alt="{{ include.alt }}" loading="lazy"{% if include.wide %} width="1000" height="625"{% else %} width="390" height="848"{% endif %}>
   {%- if include.caption %}<figcaption>{{ include.caption }}</figcaption>{% endif %}
 </figure>
